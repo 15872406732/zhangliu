@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>💕 我们的小世界</title>
+  <style>
+    /* ===== 全局样式 ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --pink:    #ff6b9d;
+      --rose:    #ff4d7d;
+      --blush:   #ffe0ec;
+      --lavender:#f3e8ff;
+      --purple:  #c084fc;
+      --deep:    #7c3aed;
+      --white:   #ffffff;
+      --text:    #3d2057;
+      --shadow:  rgba(200, 100, 160, 0.18);
+    }
+
+    body {
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, #ffe0ec 0%, #f3e8ff 50%, #e0f0ff 100%);
+      min-height: 100vh;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* 浮动爱心背景 */
+    .hearts-bg {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .heart-float {
+      position: absolute; font-size: 1.4rem; opacity: 0;
+      animation: floatHeart linear infinite;
+    }
+    @keyframes floatHeart {
+      0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.4; }
+      90%  { opacity: 0.2; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ===== 顶部 Header ===== */
+    header {
+      position: relative; z-index: 10;
+      text-align: center;
+      padding: 40px 20px 20px;
+    }
+    header .title {
+      font-size: 2.4rem; font-weight: 800;
+      background: linear-gradient(90deg, var(--rose), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+    }
+    header .subtitle {
+      font-size: 1rem; color: #a06090; margin-top: 6px; letter-spacing: 1px;
+    }
+    .counter-bar {
+      display: inline-flex; align-items: center; gap: 16px;
+      background: rgba(255,255,255,0.7);
+      border-radius: 50px; padding: 8px 24px;
+      margin-top: 14px; box-shadow: 0 4px 16px var(--shadow);
+      font-size: 0.95rem; color: var(--rose);
+    }
+    .counter-bar span { font-weight: 700; font-size: 1.1rem; }
+
+    /* ===== 导航标签 ===== */
+    nav {
+      position: relative; z-index: 10;
+      display: flex; justify-content: center; gap: 12px;
+      padding: 12px 20px;
+      flex-wrap: wrap;
+    }
+    nav button {
+      padding: 10px 22px; border: none; border-radius: 50px; cursor: pointer;
+      font-size: 0.95rem; font-weight: 600; transition: all 0.3s;
+      background: rgba(255,255,255,0.6); color: #a06090;
+      box-shadow: 0 2px 10px var(--shadow);
+    }
+    nav button.active, nav button:hover {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white; transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(192,100,252,0.35);
+    }
+
+    /* ===== 主内容区 ===== */
+    main {
+      position: relative; z-index: 10;
+      max-width: 900px; margin: 0 auto; padding: 10px 16px 60px;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ===== 通用卡片 ===== */
+    .card {
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 32px var(--shadow);
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+    .card h3 { font-size: 1.1rem; color: var(--rose); margin-bottom: 14px; }
+
+    /* ===== 身份选择 ===== */
+    .identity-bar {
+      display: flex; gap: 10px; align-items: center;
+      margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .identity-bar label { font-size: 0.9rem; color: #a06090; }
+    .identity-btn {
+      padding: 6px 18px; border-radius: 50px; border: 2px solid transparent;
+      cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.2s;
+      background: var(--blush); color: var(--rose);
+    }
+    .identity-btn.selected { background: var(--rose); color: white; border-color: var(--rose); }
+
+    /* ===== 留言墙 ===== */
+    #msg-input {
+      width: 100%; border: 2px solid #f0c0d8; border-radius: 14px;
+      padding: 12px 16px; font-size: 0.98rem; resize: none;
+      background: rgba(255,255,255,0.8); color: var(--text); outline: none;
+      transition: border 0.2s;
+      font-family: inherit;
+    }
+    #msg-input:focus { border-color: var(--pink); }
+
+    .emoji-bar {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      margin: 10px 0;
+    }
+    .emoji-btn {
+      background: var(--blush); border: none; border-radius: 8px;
+      padding: 4px 10px; cursor: pointer; font-size: 1.2rem; transition: transform 0.15s;
+    }
+    .emoji-btn:hover { transform: scale(1.3); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white; border: none; border-radius: 50px;
+      padding: 10px 28px; font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(192,100,252,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(192,100,252,0.45); }
+
+    .messages-wall {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px; margin-top: 16px;
+    }
+    .msg-card {
+      background: linear-gradient(135deg, #fff5f8, #fdf0ff);
+      border-radius: 16px; padding: 16px;
+      box-shadow: 0 4px 16px rgba(200,100,160,0.12);
+      border-left: 4px solid var(--pink);
+      position: relative; animation: popIn 0.3s ease;
+    }
+    .msg-card.partner { border-left-color: var(--purple); background: linear-gradient(135deg, #f5f0ff, #fff0f8); }
+    @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .msg-card .who { font-size: 0.82rem; font-weight: 700; color: var(--rose); margin-bottom: 6px; }
+    .msg-card.partner .who { color: var(--purple); }
+    .msg-card .content { font-size: 0.95rem; line-height: 1.6; color: var(--text); }
+    .msg-card .time { font-size: 0.75rem; color: #c0a0c0; margin-top: 8px; text-align: right; }
+    .msg-card .del-btn {
+      position: absolute; top: 8px; right: 10px;
+      background: none; border: none; cursor: pointer; color: #e0c0d0; font-size: 0.85rem;
+    }
+    .msg-card .del-btn:hover { color: var(--rose); }
+
+    /* ===== 相册 ===== */
+    .upload-zone {
+      border: 2.5px dashed #f0a8c8; border-radius: 16px;
+      padding: 30px; text-align: center; cursor: pointer;
+      transition: all 0.3s; background: rgba(255,255,255,0.5);
+    }
+    .upload-zone:hover { border-color: var(--pink); background: rgba(255,200,220,0.15); }
+    .upload-zone .icon { font-size: 2.5rem; }
+    .upload-zone p { color: #c080a0; font-size: 0.9rem; margin-top: 8px; }
+    #file-input { display: none; }
+
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px; margin-top: 16px;
+    }
+    .photo-item {
+      border-radius: 14px; overflow: hidden; position: relative;
+      aspect-ratio: 1; cursor: pointer;
+      box-shadow: 0 4px 14px var(--shadow);
+      animation: popIn 0.3s ease;
+    }
+    .photo-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+    .photo-item:hover img { transform: scale(1.06); }
+    .photo-item .photo-info {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(60,0,60,0.6));
+      color: white; font-size: 0.75rem; padding: 6px 10px;
+    }
+    .photo-item .del-photo {
+      position: absolute; top: 6px; right: 8px;
+      background: rgba(255,255,255,0.85); border: none; border-radius: 50%;
+      width: 24px; height: 24px; cursor: pointer; font-size: 0.7rem;
+      display: none; align-items: center; justify-content: center;
+    }
+    .photo-item:hover .del-photo { display: flex; }
+
+    /* ===== 聊天 ===== */
+    .chat-box {
+      height: 380px; overflow-y: auto;
+      background: rgba(255,255,255,0.5);
+      border-radius: 16px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      margin-bottom: 14px;
+      scroll-behavior: smooth;
+    }
+    .chat-box::-webkit-scrollbar { width: 4px; }
+    .chat-box::-webkit-scrollbar-thumb { background: #f0a8c8; border-radius: 2px; }
+
+    .chat-msg {
+      display: flex; gap: 10px; align-items: flex-end;
+      animation: fadeIn 0.25s ease;
+    }
+    .chat-msg.me { flex-direction: row-reverse; }
+    .chat-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+      background: var(--blush);
+    }
+    .chat-msg.me .chat-avatar { background: var(--lavender); }
+    .chat-bubble {
+      max-width: 65%; padding: 10px 16px; border-radius: 18px;
+      font-size: 0.95rem; line-height: 1.5; color: var(--text);
+      background: white;
+      box-shadow: 0 2px 10px rgba(200,100,160,0.12);
+    }
+    .chat-msg.me .chat-bubble {
+      background: linear-gradient(135deg, var(--pink), var(--rose));
+      color: white;
+    }
+    .chat-bubble .chat-time { font-size: 0.7rem; opacity: 0.6; margin-top: 4px; }
+
+    .chat-input-area {
+      display: flex; gap: 10px; align-items: flex-end;
+    }
+    #chat-input {
+      flex: 1; border: 2px solid #f0c0d8; border-radius: 50px;
+      padding: 10px 18px; font-size: 0.95rem; outline: none;
+      background: rgba(255,255,255,0.8); color: var(--text);
+      transition: border 0.2s; font-family: inherit;
+    }
+    #chat-input:focus { border-color: var(--pink); }
+
+    .send-btn {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white; border: none; border-radius: 50%; width: 44px; height: 44px;
+      cursor: pointer; font-size: 1.2rem; transition: all 0.3s;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(192,100,252,0.35);
+    }
+    .send-btn:hover { transform: scale(1.1); }
+
+    /* ===== 纪念日 ===== */
+    .anniversary-hero {
+      text-align: center; padding: 20px 0;
+    }
+    .days-count {
+      font-size: 4rem; font-weight: 900;
+      background: linear-gradient(90deg, var(--rose), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .days-label { font-size: 1rem; color: #a060a0; margin-top: 4px; }
+
+    .events-list { margin-top: 16px; }
+    .event-item {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(255,255,255,0.7); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 10px;
+      box-shadow: 0 2px 10px var(--shadow);
+      transition: transform 0.2s;
+    }
+    .event-item:hover { transform: translateX(4px); }
+    .event-icon { font-size: 1.8rem; }
+    .event-info { flex: 1; }
+    .event-info .name { font-weight: 700; color: var(--text); }
+    .event-info .date { font-size: 0.82rem; color: #c090c0; margin-top: 2px; }
+    .event-countdown {
+      font-weight: 700; color: var(--rose); font-size: 0.9rem; text-align: right;
+    }
+    .add-event-form {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin-top: 14px;
+    }
+    .add-event-form input {
+      border: 2px solid #f0c0d8; border-radius: 10px;
+      padding: 9px 14px; font-size: 0.9rem; outline: none;
+      background: rgba(255,255,255,0.8); color: var(--text);
+      font-family: inherit;
+    }
+    .add-event-form input:focus { border-color: var(--pink); }
+
+    /* ===== 灯箱 ===== */
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 1000;
+      background: rgba(30,0,50,0.85); align-items: center; justify-content: center;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 90vw; max-height: 85vh; border-radius: 16px; }
+    .lightbox-close {
+      position: absolute; top: 20px; right: 28px;
+      color: white; font-size: 2rem; cursor: pointer; font-weight: 300;
+    }
+
+    /* ===== 空状态 ===== */
+    .empty-state {
+      text-align: center; padding: 40px 20px; color: #c0a0c0;
+    }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 10px; }
+    .empty-state p { font-size: 0.95rem; }
+
+    /* 响应式 */
+    @media (max-width: 600px) {
+      header .title { font-size: 1.8rem; }
+      .messages-wall { grid-template-columns: 1fr; }
+      .photo-grid { grid-template-columns: repeat(2, 1fr); }
+      .add-event-form { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 浮动爱心背景 -->
+<div class="hearts-bg" id="hearts-bg"></div>
+
+<!-- Header -->
+<header>
+  <div class="title">💕 我们的小世界</div>
+  <div class="subtitle">只属于我们两个人的秘密花园 🌸</div>
+  <div class="counter-bar">
+    ❤️ 在一起已经 <span id="days-together">0</span> 天
+    &nbsp;·&nbsp;
+    🌙 <span id="current-date"></span>
+  </div>
+</header>
+
+<!-- 导航 -->
+<nav>
+  <button class="active" onclick="switchTab('messages', this)">💌 留言墙</button>
+  <button onclick="switchTab('photos', this)">📸 相册</button>
+  <button onclick="switchTab('chat', this)">💬 悄悄话</button>
+  <button onclick="switchTab('anniversary', this)">🗓️ 纪念日</button>
+</nav>
+
+<!-- 主内容 -->
+<main>
+
+  <!-- ===== 留言墙 ===== -->
+  <div id="tab-messages" class="tab-content active">
+    <div class="card">
+      <h3>💌 写下此刻的心情</h3>
+      <div class="identity-bar">
+        <label>我是：</label>
+        <button class="identity-btn selected" id="btn-me" onclick="selectIdentity('me')">👦 宝贝男友</button>
+        <button class="identity-btn" id="btn-partner" onclick="selectIdentity('partner')">👧 甜心女友</button>
+      </div>
+      <textarea id="msg-input" rows="3" placeholder="写点什么吧，比如今天最开心的事 🌸"></textarea>
+      <div class="emoji-bar">
+        <button class="emoji-btn" onclick="addEmoji('❤️')">❤️</button>
+        <button class="emoji-btn" onclick="addEmoji('🥰')">🥰</button>
+        <button class="emoji-btn" onclick="addEmoji('😘')">😘</button>
+        <button class="emoji-btn" onclick="addEmoji('🌸')">🌸</button>
+        <button class="emoji-btn" onclick="addEmoji('✨')">✨</button>
+        <button class="emoji-btn" onclick="addEmoji('🌙')">🌙</button>
+        <button class="emoji-btn" onclick="addEmoji('🍀')">🍀</button>
+        <button class="emoji-btn" onclick="addEmoji('🎀')">🎀</button>
+        <button class="emoji-btn" onclick="addEmoji('💫')">💫</button>
+        <button class="emoji-btn" onclick="addEmoji('🦋')">🦋</button>
+      </div>
+      <button class="btn-primary" onclick="postMessage()">发布留言 💕</button>
+    </div>
+    <div id="messages-wall" class="messages-wall"></div>
+  </div>
+
+  <!-- ===== 相册 ===== -->
+  <div id="tab-photos" class="tab-content">
+    <div class="card">
+      <h3>📸 上传我们的美好瞬间</h3>
+      <div class="identity-bar">
+        <label>我是：</label>
+        <button class="identity-btn selected" id="pbtn-me" onclick="selectPhotoIdentity('me')">👦 宝贝男友</button>
+        <button class="identity-btn" id="pbtn-partner" onclick="selectPhotoIdentity('partner')">👧 甜心女友</button>
+      </div>
+      <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+        <div class="icon">🖼️</div>
+        <p>点击或拖拽图片到这里上传</p>
+        <p style="font-size:0.8rem;margin-top:4px;color:#d090c0">支持 JPG、PNG、GIF</p>
+      </div>
+      <input type="file" id="file-input" accept="image/*" multiple onchange="uploadPhotos(event)" />
+    </div>
+    <div id="photo-grid" class="photo-grid"></div>
+  </div>
+
+  <!-- ===== 聊天 ===== -->
+  <div id="tab-chat" class="tab-content">
+    <div class="card" style="padding-bottom:16px">
+      <h3>💬 悄悄话（本地实时对话）</h3>
+      <div class="identity-bar">
+        <label>我是：</label>
+        <button class="identity-btn selected" id="cbtn-me" onclick="selectChatIdentity('me')">👦 宝贝男友</button>
+        <button class="identity-btn" id="cbtn-partner" onclick="selectChatIdentity('partner')">👧 甜心女友</button>
+      </div>
+      <div class="chat-box" id="chat-box"></div>
+      <div class="chat-input-area">
+        <input type="text" id="chat-input" placeholder="说点什么吧～" onkeydown="if(event.key==='Enter')sendChat()" />
+        <button class="send-btn" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 纪念日 ===== -->
+  <div id="tab-anniversary" class="tab-content">
+    <div class="card">
+      <div class="anniversary-hero">
+        <div class="days-count" id="big-days">0</div>
+        <div class="days-label">天 · 相伴时光</div>
+      </div>
+      <div style="text-align:center;margin:10px 0 20px">
+        <label style="font-size:0.9rem;color:#a06090">恋爱开始日期：</label>
+        <input type="date" id="start-date" style="border:2px solid #f0c0d8;border-radius:10px;padding:6px 12px;font-size:0.9rem;outline:none;background:rgba(255,255,255,0.8);color:#3d2057;font-family:inherit" onchange="saveLoveStart()" />
+      </div>
+    </div>
+    <div class="card">
+      <h3>🗓️ 我们的重要时刻</h3>
+      <div class="events-list" id="events-list"></div>
+      <div class="add-event-form">
+        <input type="text" id="event-name" placeholder="🎉 纪念日名称，如 初次见面" />
+        <input type="date" id="event-date" />
+        <input type="text" id="event-icon" placeholder="图标（表情），如 💍" />
+        <button class="btn-primary" onclick="addEvent()">添加纪念日 ➕</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- 灯箱 -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close">✕</span>
+  <img id="lightbox-img" src="" alt="" />
+</div>
+
+<script>
+// ===== 数据存储 =====
+const DB = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+};
+
+// ===== 用户设置 =====
+const USERS = {
+  me:      { name: '宝贝男友', emoji: '👦', color: 'var(--rose)' },
+  partner: { name: '甜心女友', emoji: '👧', color: 'var(--purple)' }
+};
+let currentMsgUser   = 'me';
+let currentPhotoUser = 'me';
+let currentChatUser  = 'me';
+
+// ===== 浮动爱心 =====
+(function initHearts() {
+  const hearts = ['❤️','💕','💗','💖','🌸','✨','💫'];
+  const bg = document.getElementById('hearts-bg');
+  for (let i = 0; i < 18; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-float';
+    h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.fontSize = (0.9 + Math.random() * 1.4) + 'rem';
+    const dur = 8 + Math.random() * 10;
+    h.style.animationDuration = dur + 's';
+    h.style.animationDelay = (-Math.random() * dur) + 's';
+    bg.appendChild(h);
+  }
+})();
+
+// ===== 日期显示 =====
+function formatDate(d) {
+  return d.toLocaleDateString('zh-CN', { month:'long', day:'numeric', weekday:'short' });
+}
+function formatTime(d) {
+  return new Date(d).toLocaleString('zh-CN', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+}
+document.getElementById('current-date').textContent = formatDate(new Date());
+
+// ===== 在一起天数 =====
+function updateDaysCount() {
+  const start = DB.get('loveStartDate', null);
+  let days = 0;
+  if (start) {
+    days = Math.floor((Date.now() - new Date(start)) / 86400000);
+  }
+  document.getElementById('days-together').textContent = days;
+  document.getElementById('big-days').textContent = days;
+  const el = document.getElementById('start-date');
+  if (el && start) el.value = start;
+}
+function saveLoveStart() {
+  DB.set('loveStartDate', document.getElementById('start-date').value);
+  updateDaysCount();
+}
+updateDaysCount();
+
+// ===== 标签切换 =====
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'chat') scrollChatToBottom();
+}
+
+// ===== 身份选择 =====
+function selectIdentity(who) {
+  currentMsgUser = who;
+  document.getElementById('btn-me').className      = 'identity-btn' + (who === 'me'      ? ' selected' : '');
+  document.getElementById('btn-partner').className = 'identity-btn' + (who === 'partner' ? ' selected' : '');
+}
+function selectPhotoIdentity(who) {
+  currentPhotoUser = who;
+  document.getElementById('pbtn-me').className      = 'identity-btn' + (who === 'me'      ? ' selected' : '');
+  document.getElementById('pbtn-partner').className = 'identity-btn' + (who === 'partner' ? ' selected' : '');
+}
+function selectChatIdentity(who) {
+  currentChatUser = who;
+  document.getElementById('cbtn-me').className      = 'identity-btn' + (who === 'me'      ? ' selected' : '');
+  document.getElementById('cbtn-partner').className = 'identity-btn' + (who === 'partner' ? ' selected' : '');
+}
+
+// ===== 表情插入 =====
+function addEmoji(e) {
+  const ta = document.getElementById('msg-input');
+  const s = ta.selectionStart;
+  ta.value = ta.value.slice(0, s) + e + ta.value.slice(s);
+  ta.selectionStart = ta.selectionEnd = s + e.length;
+  ta.focus();
+}
+
+// ===== 留言墙 =====
+function postMessage() {
+  const content = document.getElementById('msg-input').value.trim();
+  if (!content) { shakeTa(); return; }
+  const msgs = DB.get('messages', []);
+  msgs.unshift({ id: Date.now(), who: currentMsgUser, content, time: Date.now() });
+  DB.set('messages', msgs);
+  document.getElementById('msg-input').value = '';
+  renderMessages();
+  showToast('留言发布成功 💕');
+}
+function shakeTa() {
+  const ta = document.getElementById('msg-input');
+  ta.style.border = '2px solid #ff4d7d';
+  setTimeout(() => ta.style.border = '2px solid #f0c0d8', 1000);
+}
+function deleteMessage(id) {
+  const msgs = DB.get('messages', []).filter(m => m.id !== id);
+  DB.set('messages', msgs);
+  renderMessages();
+}
+function renderMessages() {
+  const msgs = DB.get('messages', []);
+  const wall = document.getElementById('messages-wall');
+  if (!msgs.length) {
+    wall.innerHTML = '<div class="empty-state"><div class="empty-icon">💌</div><p>还没有留言，来写下第一句话吧～</p></div>';
+    return;
+  }
+  wall.innerHTML = msgs.map(m => `
+    <div class="msg-card ${m.who === 'partner' ? 'partner' : ''}">
+      <button class="del-btn" onclick="deleteMessage(${m.id})">✕</button>
+      <div class="who">${USERS[m.who].emoji} ${USERS[m.who].name}</div>
+      <div class="content">${escHtml(m.content)}</div>
+      <div class="time">${formatTime(m.time)}</div>
+    </div>
+  `).join('');
+}
+renderMessages();
+
+// ===== 相册 =====
+function uploadPhotos(evt) {
+  const files = evt.target.files;
+  Array.from(files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const photos = DB.get('photos', []);
+      photos.unshift({ id: Date.now() + Math.random(), who: currentPhotoUser, src: e.target.result, time: Date.now(), name: file.name });
+      DB.set('photos', photos);
+      renderPhotos();
+    };
+    reader.readAsDataURL(file);
+  });
+  evt.target.value = '';
+  showToast('照片上传成功 📸');
+}
+function deletePhoto(id) {
+  const photos = DB.get('photos', []).filter(p => p.id !== id);
+  DB.set('photos', photos);
+  renderPhotos();
+}
+function renderPhotos() {
+  const photos = DB.get('photos', []);
+  const grid = document.getElementById('photo-grid');
+  if (!photos.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">📷</div><p>还没有照片，上传你们的第一张合影吧～</p></div>';
+    return;
+  }
+  grid.innerHTML = photos.map(p => `
+    <div class="photo-item" onclick="openLightbox('${escAttr(p.src)}')">
+      <img src="${escAttr(p.src)}" alt="${escAttr(p.name)}" loading="lazy" />
+      <div class="photo-info">${USERS[p.who].emoji} ${formatTime(p.time)}</div>
+      <button class="del-photo" onclick="event.stopPropagation();deletePhoto(${JSON.stringify(p.id)})">✕</button>
+    </div>
+  `).join('');
+}
+renderPhotos();
+
+// ===== 灯箱 =====
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+// ===== 聊天 =====
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const content = input.value.trim();
+  if (!content) return;
+  const chats = DB.get('chats', []);
+  chats.push({ id: Date.now(), who: currentChatUser, content, time: Date.now() });
+  DB.set('chats', chats);
+  input.value = '';
+  renderChats();
+  scrollChatToBottom();
+}
+function renderChats() {
+  const chats = DB.get('chats', []);
+  const box = document.getElementById('chat-box');
+  if (!chats.length) {
+    box.innerHTML = '<div class="empty-state"><div class="empty-icon">💬</div><p>说说今天想对TA说的话吧～</p></div>';
+    return;
+  }
+  box.innerHTML = chats.map(c => `
+    <div class="chat-msg ${c.who === 'me' ? 'me' : ''}">
+      <div class="chat-avatar">${USERS[c.who].emoji}</div>
+      <div class="chat-bubble">
+        ${escHtml(c.content)}
+        <div class="chat-time">${formatTime(c.time)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+function scrollChatToBottom() {
+  setTimeout(() => {
+    const box = document.getElementById('chat-box');
+    box.scrollTop = box.scrollHeight;
+  }, 50);
+}
+renderChats();
+
+// ===== 纪念日 =====
+function addEvent() {
+  const name = document.getElementById('event-name').value.trim();
+  const date = document.getElementById('event-date').value;
+  const icon = document.getElementById('event-icon').value.trim() || '🎉';
+  if (!name || !date) { showToast('请填写名称和日期 😊'); return; }
+  const events = DB.get('events', []);
+  events.push({ id: Date.now(), name, date, icon });
+  DB.set('events', events);
+  document.getElementById('event-name').value = '';
+  document.getElementById('event-date').value = '';
+  document.getElementById('event-icon').value = '';
+  renderEvents();
+  showToast('纪念日添加成功 🎉');
+}
+function deleteEvent(id) {
+  const events = DB.get('events', []).filter(e => e.id !== id);
+  DB.set('events', events);
+  renderEvents();
+}
+function getCountdown(dateStr) {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const target = new Date(dateStr); target.setHours(0,0,0,0);
+  const diff = Math.round((target - now) / 86400000);
+  if (diff === 0) return '🎊 就是今天！';
+  if (diff > 0)  return `还有 ${diff} 天`;
+  return `已过去 ${-diff} 天`;
+}
+function renderEvents() {
+  const events = DB.get('events', []);
+  const list = document.getElementById('events-list');
+  if (!events.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">🗓️</div><p>还没有记录，添加你们的第一个纪念日吧～</p></div>';
+    return;
+  }
+  list.innerHTML = events.map(e => `
+    <div class="event-item">
+      <div class="event-icon">${e.icon}</div>
+      <div class="event-info">
+        <div class="name">${escHtml(e.name)}</div>
+        <div class="date">${e.date}</div>
+      </div>
+      <div class="event-countdown">${getCountdown(e.date)}</div>
+      <button style="background:none;border:none;cursor:pointer;color:#e0c0d0;margin-left:8px" onclick="deleteEvent(${e.id})">✕</button>
+    </div>
+  `).join('');
+}
+renderEvents();
+
+// ===== 工具函数 =====
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/\n/g,'<br>');
+}
+function escAttr(s) {
+  return String(s).replace(/"/g, '&quot;');
+}
+
+// ===== Toast 提示 =====
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style, {
+    position:'fixed', bottom:'30px', left:'50%', transform:'translateX(-50%)',
+    background:'linear-gradient(135deg,#ff6b9d,#c084fc)', color:'white',
+    padding:'10px 24px', borderRadius:'50px', fontSize:'0.92rem',
+    boxShadow:'0 6px 20px rgba(192,100,252,0.4)', zIndex:'9999',
+    transition:'opacity 0.4s', pointerEvents:'none'
+  });
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, 2200);
+}
+
+// 默认添加示例纪念日（仅首次）
+if (!DB.get('eventsInited', false)) {
+  DB.set('events', [
+    { id: 1, name: '初次见面', date: '2025-01-01', icon: '✨' },
+    { id: 2, name: '在一起了', date: '2025-02-14', icon: '❤️' },
+  ]);
+  DB.set('eventsInited', true);
+  renderEvents();
+}
+</script>
+</body>
+</html>
